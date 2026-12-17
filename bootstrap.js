@@ -3,7 +3,7 @@ var state;
 var chromeHandle;
 function install() {}
 function uninstall() {}
-async function startup({ rootURI }) {
+async function startup({ rootURI, version }) {
   await Zotero.initializationPromise;
   const aomStartup = Cc['@mozilla.org/addons/addon-manager-startup;1'].getService(Ci.amIAddonManagerStartup);
   chromeHandle = aomStartup.registerChrome(Services.io.newURI(rootURI + 'manifest.json'), [
@@ -15,7 +15,7 @@ async function startup({ rootURI }) {
   Services.scriptloader.loadSubScript(rootURI + 'plugin.js', scope);
   state = scope.BilingualPlugin;
   await state.start(rootURI);
-  Zotero.debug('Bilingual Records 0.2.0 startup completed');
+  Zotero.debug('Bilingual Records ' + version + ' startup completed');
 }
 function onMainWindowLoad({ window }) { if (state) state.addMenu(window); }
 function onMainWindowUnload({ window }) { if (state) state.removeMenu(window); }

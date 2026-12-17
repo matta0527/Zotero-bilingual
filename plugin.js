@@ -77,8 +77,8 @@ var BilingualPlugin = {
       const csl = entry.original.call(this, id);
       const lang = entry.session.data?.prefs?.bilingualRecordsLanguage || 'original';
       if (lang === 'original') return csl;
-      // Embedded-only records lack the library Extra. Refuse silent language changes.
-      if (typeof id === 'string' && id.includes('/')) throw new Error('双语题录：此文献仅嵌入在文档内，请先导入当前 Zotero 文献库后再选择语言。');
+      // Zotero resolves session/key IDs from Word. They have no library Extra.
+      if (typeof id === 'string' && id.includes('/')) return csl;
       const item = typeof id === 'object' ? id : Zotero.Items.get(id);
       if (!item) throw new Error('双语题录：找不到文献 ' + id);
       return BilingualCore.project(csl, BilingualCore.read(item.getField('extra')), lang);

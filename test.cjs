@@ -53,7 +53,7 @@ test('Install manifest declares Zotero 9 through 10 compatibility and mandatory 
   assert.equal(url.hostname, 'example.invalid');
   assert.equal(app.strict_min_version, '9.0');
   assert.equal(app.strict_max_version, '10.0.*');
-  assert.equal(manifest.version, '0.2.0');
+  assert.equal(manifest.version, '0.2.1');
 });
 const native = { id: 7, type: 'article-journal', title: '中文标题', author: [{ family: '张', given: '三' }], 'container-title': '工程力学', 'title-short': '中文', 'container-title-short': '中文缩写', issued: { 'date-parts': [[2024]] }, volume: '41', page: '1-10', DOI: '10.1234/example' };
 const data = { version: 1, variants: {
@@ -151,6 +151,28 @@ test('Journal preference updates survive reloads, reject stale editors and keep 
   assert.throws(() => h.plugin.saveJournalTable(original.rows, original.revision));
   assert.throws(() => h.plugin.saveJournalTable([{ zh: '', en: '' }], updated.revision));
   assert.equal(h.plugin.loadJournalTable().revision, updated.revision);
+});
+test('Mixed Word references preserve embedded data and translate only linked records', () => {
+  const h = harness();
+  const embedded = { id: 'session/key', title: 'Embedded title', type: 'article-journal' };
+  const engine = {
+    sys: { retrieveItem: id => id === embedded.id ? embedded : native },
+    makeBibliography: () => [{ entry_ids: [[embedded.id], ['7']] }, ['Embedded title.', 'Translated.']]
+  };
+  const prefs = {};
+  h.Zotero.Items.get = id => {
+    assert.equal(String(id), '7');
+    return { getField: () => C.write('', data) };
+  };
+  h.plugin.bindEngine({ style: engine, data: { prefs }, outputFormat: 'rtf' });
+  for (const lang of ['en', 'zh', 'original']) {
+    prefs.bilingualRecordsLanguage = lang;
+    assert.equal(engine.sys.retrieveItem(embedded.id), embedded);
+    assert.equal(engine.sys.retrieveItem(7).title, data.variants[lang]?.title || native.title);
+    const entries = engine.makeBibliography()[1];
+    assert.equal(entries[0], 'Embedded title.');
+    assert.equal(entries[1], lang === 'en' ? 'Translated (in Chinese).' : 'Translated.');
+  }
 });
 for (const version of ['9.0.6', '10.0.7']) {
 test(`Zotero ${version}: first insertion allows an unconfigured session before style selection`, async () => {

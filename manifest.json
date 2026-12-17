@@ -1,7 +1,7 @@
 {
   "manifest_version": 2,
   "name": "双语题录 Bilingual Records",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "icons": {
     "48": "icons/bilingual.svg",
     "96": "icons/bilingual.svg"
